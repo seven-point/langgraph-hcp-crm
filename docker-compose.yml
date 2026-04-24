@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: hcp_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: hcp_crm_db
+    ports:
+      - "5444:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: hcp_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      # Notice we use "db" instead of "localhost" to connect inside the Docker network
+      - DATABASE_URL=postgresql://myuser:mypassword@db:5432/hcp_crm_db
+      - GROQ_API_KEY=${GROQ_API_KEY} # Pulls from your host machine or .env file
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: hcp_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - WATCHPACK_POLLING=true # Helps React hot-reload work inside Docker
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

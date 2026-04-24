@@ -1,0 +1,21 @@
+# Node & React
+node_modules/
+build/
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+env/
+
+# Docker & Database
+postgres_data/
+
+# Environment Variables (CRITICAL)
+.env
+
+# OS Files
+.DS_Store
+Thumbs.db
